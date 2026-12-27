@@ -1,12 +1,12 @@
 # Java 华为 OD 机试：ACM 输入输出避坑与核心算法模板速查表
 
-> **配合使用**：与《[华为OD_10天算法复习计划.md](./华为OD_10天算法复习计划.md)》配套。建议 Day 1 先通读第一部分「Java 集合与常见坑」，Day 8 切换 ACM 模式前精读第一部分「快读模板」，每天刷完对应模块后对照第二部分核对骨架，Day 10 考前闭眼默写。
+> **配合使用**：与《[华为OD_10天算法复习计划.md](./华为OD_10天算法复习计划.md)》配套。建议 Day 1 先通读第一部分第 4~5 节（Java 常用集合/字符串 API 与高频踩坑），Day 8 切换 ACM 模式前精读第一部分第 1~3 节（快读与输入拆分），每天刷完对应模块后对照第二部分核对骨架，Day 10 考前闭眼默写。
 
 ---
 
 ## 一、Java ACM 模式输入输出与高频避坑指南
 
-华为 OD 机试采用 **ACM 模式**（自己写 `public class Main` 和 `main` 方法读入 `System.in`、打印 `System.out`）。**每年大量熟悉业务逻辑的 Java 开发者都在 I/O 细节和低级语法坑上丢分，以下 6 点务必记牢！**
+华为 OD 机试采用 **ACM 模式**（自己写 `public class Main` 和 `main` 方法读入 `System.in`、打印 `System.out`）。**每年大量熟悉业务逻辑的 Java 开发者都在 I/O 细节、集合 API 写法和低级语法坑上丢分，以下 5 节务必记牢！**
 
 ### 1. 通用 ACM 模板 A：快读快写（推荐！数据量 $10^5$ 级绝不超时）
 
@@ -101,7 +101,68 @@ for (int i = 0; i < arr.length; i++) {
 System.out.println(sb.toString());
 ```
 
-### 4. Java 机试高频低级踩坑 Checklist
+### 4. Java 常用集合与字符串 API 速览
+
+> **Day 1 热身必读**：下面这些是 10 天刷题和华为 OD 机试里出现频率最高的 Java 标准库写法，务必做到随手敲不错。
+
+```java
+// 1. HashMap & HashSet（哈希计数、分组、O(1) 判重）
+Map<Integer, Integer> freq = new HashMap<>();
+freq.put(x, freq.getOrDefault(x, 0) + 1); // 计数标准一行写法
+
+Map<String, List<String>> groups = new HashMap<>();
+groups.computeIfAbsent(key, k -> new ArrayList<>()).add(val); // 分组标准一行写法（LC 49）
+
+for (Map.Entry<Integer, Integer> entry : freq.entrySet()) { // 同时遍历 key 和 value
+    int k = entry.getKey(), v = entry.getValue();
+}
+
+Set<Integer> set = new HashSet<>();
+set.add(x);
+boolean exists = set.contains(x);
+
+// 2. String & StringBuilder（字符串模拟、回溯拼串、结果拼接）
+char[] chars = s.toCharArray();              // 转字符数组（方便排序做字母异位词 key）
+Arrays.sort(chars);
+String sortedKey = new String(chars);
+
+String sub = s.substring(l, r);              // 左闭右开 [l, r)
+String[] tokens = s.trim().split("\\s+");    // 按任意空白切分（空串需先判 isEmpty）
+String joined = String.join(" ", list);      // 用分隔符拼接 List<String>
+
+StringBuilder sb = new StringBuilder();
+sb.append("abc").append('d');                // 追加（比 '+' 循环拼串快得多）
+sb.deleteCharAt(sb.length() - 1);            // 删除末尾字符（回溯撤销选择必用！）
+sb.reverse();                                // 原地反转
+
+// 3. Arrays & ArrayList（数组排序、填充、区间转二维数组）
+Arrays.sort(nums);                                           // 基本类型升序
+Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0])); // 二维数组按第 0 列升序
+Arrays.fill(dp, Integer.MAX_VALUE);                          // 批量初始化 DP/距离数组
+int[][] ans = list.toArray(new int[0][]);                    // List<int[]> 转 int[][]（LC 56 常用）
+Collections.reverse(list);                                   // 反转 List
+
+// 4. Deque（统一用 ArrayDeque 当栈和队列，性能好且不报错）
+Deque<Integer> stack = new ArrayDeque<>();   // 【当栈用】
+stack.push(x);                               // 入栈
+int top = stack.peek();                      // 看栈顶
+int popped = stack.pop();                    // 出栈
+
+Queue<Integer> queue = new ArrayDeque<>();   // 【当队列用（BFS/层序遍历）】
+queue.offer(x);                              // 入队尾
+int head = queue.peek();                     // 看队头
+int polled = queue.poll();                   // 出队头
+
+// 5. PriorityQueue（堆 / TopK / Dijkstra）
+PriorityQueue<Integer> minHeap = new PriorityQueue<>(); // 默认小根堆
+PriorityQueue<Integer> maxHeap = new PriorityQueue<>((a, b) -> Integer.compare(b, a)); // 大根堆
+// 二维数组按第 1 列（如距离/频次）升序出队：
+PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
+pq.offer(new int[]{node, dist});
+int[] minItem = pq.poll();
+```
+
+### 5. Java 机试高频低级踩坑 Checklist
 
 | 易踩坑点 | 错误写法 | 正确写法 |
 | :--- | :--- | :--- |
